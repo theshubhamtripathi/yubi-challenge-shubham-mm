@@ -1,0 +1,15 @@
+description: Latency arbitrageurs pick off stale quotes right after jumps.
+horizon: [700, 900]
+informed_horizon: 5
+exchange:
+  latency_agent: 3
+  latency_participant: 1
+fundamental:
+  start_regime: 1
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.3, 0.5]
+  - type: sniper
+    count: [2, 3]
+    jump_threshold: [8.0, 13.0]

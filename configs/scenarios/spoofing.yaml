@@ -1,0 +1,17 @@
+description: Spoofers layer large fake depth to tilt the microprice, then cancel.
+horizon: [700, 900]
+informed_horizon: 5
+exchange:
+  latency_agent: 2
+  latency_participant: 1
+fundamental:
+  start_regime: 0
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.3, 0.5]
+  - type: spoofer
+    count: 2
+    layer_size: [30, 60]
+    distance: [1, 3]
+    hold_steps: [2, 4]

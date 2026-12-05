@@ -1,0 +1,24 @@
+description: Everything at once. The general stress case and the default for breadth.
+horizon: [800, 1000]
+informed_horizon: [4, 7]
+exchange:
+  latency_agent: [2, 3]
+  latency_participant: 1
+fundamental:
+  start_regime: 1
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.3, 0.5]
+  - type: momentum
+    trade_prob: [0.3, 0.5]
+  - type: informed
+    count: [1, 2]
+    edge_threshold: [4.0, 7.0]
+  - type: sniper
+    jump_threshold: [10.0, 15.0]
+  - type: spoofer
+    layer_size: [30, 50]
+  - type: pinger
+  - type: competing_mm
+    size: [3, 5]

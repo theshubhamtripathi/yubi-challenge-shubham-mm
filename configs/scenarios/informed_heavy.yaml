@@ -1,0 +1,16 @@
+description: Toxic flow dominates. Informed traders press mispriced quotes.
+horizon: [700, 900]
+informed_horizon: [4, 7]
+exchange:
+  latency_agent: [2, 3]
+  latency_participant: 1
+fundamental:
+  start_regime: 1
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.3, 0.5]
+  - type: informed
+    count: [2, 3]
+    edge_threshold: [4.0, 7.0]
+    noise: [3.0, 5.0]

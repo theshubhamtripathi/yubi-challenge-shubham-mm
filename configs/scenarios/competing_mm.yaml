@@ -1,0 +1,17 @@
+description: A rival maker undercuts our best price by a tick. Models the tournament.
+horizon: [700, 900]
+informed_horizon: 5
+exchange:
+  latency_agent: 2
+  latency_participant: 1
+fundamental:
+  start_regime: 0
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.3, 0.5]
+  - type: competing_mm
+    count: [1, 2]
+    size: [3, 6]
+  - type: informed
+    edge_threshold: [5.0, 8.0]

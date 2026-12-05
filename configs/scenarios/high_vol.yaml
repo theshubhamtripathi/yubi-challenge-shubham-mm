@@ -1,0 +1,14 @@
+description: Elevated volatility and frequent jumps.
+horizon: [700, 900]
+informed_horizon: 5
+exchange:
+  latency_agent: 2
+  latency_participant: 1
+fundamental:
+  start_regime: 2
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.4, 0.6]
+  - type: momentum
+    trade_prob: [0.3, 0.5]

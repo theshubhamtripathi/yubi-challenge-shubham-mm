@@ -1,0 +1,16 @@
+description: Starts calm but switches regimes through the episode via the Markov chain.
+horizon: [800, 1000]
+informed_horizon: 5
+exchange:
+  latency_agent: 2
+  latency_participant: 1
+fundamental:
+  start_regime: 0
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.3, 0.5]
+  - type: momentum
+    trade_prob: [0.3, 0.5]
+  - type: informed
+    edge_threshold: [5.0, 8.0]

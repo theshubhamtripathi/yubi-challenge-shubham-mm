@@ -1,0 +1,17 @@
+description: Stressed regime with large jumps and snipers chasing the move.
+horizon: [700, 900]
+informed_horizon: 5
+exchange:
+  latency_agent: [2, 3]
+  latency_participant: 1
+fundamental:
+  start_regime: 2
+participants:
+  - type: lp
+  - type: noise
+    order_prob: [0.4, 0.6]
+  - type: sniper
+    count: 2
+    jump_threshold: [10.0, 15.0]
+  - type: informed
+    edge_threshold: [5.0, 8.0]
