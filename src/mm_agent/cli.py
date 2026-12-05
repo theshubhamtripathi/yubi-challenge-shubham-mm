@@ -105,6 +105,8 @@ def cmd_tune(args: argparse.Namespace) -> int:
     # Enforce the anti-overfitting rule: tuning may only use train seeds (< 200).
     if args.seed >= 200:
         raise SystemExit(f"tune refuses seed {args.seed}: tuning is restricted to seeds < 200")
+    import dataclasses
+
     import numpy as np
 
     from .sim.runner import run_episode
@@ -113,8 +115,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
     base = _load_config(args.config)
     best: tuple[float | None, float] = (None, -float("inf"))
     for gamma in (0.04, 0.08, 0.16, 0.32):
-        cfg = AgentConfig.from_dict({**base.__dict__, "gamma": gamma, "limits": {}})
-        cfg.limits = base.limits
+        cfg = dataclasses.replace(base, gamma=gamma)
         total = 0.0
         for seed in range(args.seed, args.seed + 5):
             sc = load_scenario(args.scenario, np.random.default_rng(seed))

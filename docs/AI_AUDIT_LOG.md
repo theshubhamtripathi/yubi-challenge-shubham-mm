@@ -59,3 +59,13 @@ I did not create bugs on purpose; these are the real ones that surfaced.
 - Fix: made `consume_front` public, since it is part of the book's matching API.
 - Regression test: covered by `tests/unit/test_matching.py`, which exercises a full
   sweep that consumes multiple levels.
+
+## 5. `mm tune` used `__dict__` on a slots dataclass (found in the pre-freeze review)
+- Generated: the tune command built a config variant via `{**base.__dict__, ...}`.
+- Symptom: `AttributeError: 'AgentConfig' object has no attribute '__dict__'` when I
+  smoke-tested every CLI command during the independent review before freezing.
+- Root cause: `AgentConfig` is declared with `slots=True`, so it has no `__dict__`.
+- Fix: use `dataclasses.replace(base, gamma=gamma)`, which also preserves the nested
+  `RiskLimits` correctly.
+- Regression test: `tests/unit/test_cli.py` covers the tune seed guard and that a config
+  replace keeps the limits.

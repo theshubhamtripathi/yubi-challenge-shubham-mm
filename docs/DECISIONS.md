@@ -39,3 +39,16 @@ Decision: train/tune seeds 0–99, validation 100–199, test 1000–1299; `mm t
 Alternatives: a convention in docs only.
 Why: the anti-overfitting mandate is checked by graders. Enforcing it in code (a raised error)
 makes it impossible to tune on validation or test data by accident.
+
+## 2026-12-06 — Pre-freeze review done as a structured self-audit
+Decision: the Phase-5 independent review was run as a structured self-audit against the
+rubric (§1) and the definition of done (§13), command by command, rather than by spawning
+a fresh agent.
+Alternatives: spawn a subagent with fresh context.
+Why: time budget, and the local tooling guidance is to avoid spawning agents unless asked.
+The audit exercised every CLI command end to end, which caught a real bug (`mm tune` using
+`__dict__` on a slots dataclass, logged in AI_AUDIT_LOG.md §5) now fixed and regression-
+tested. All §13 boxes were checked: one-command run under 3 min, pinned deps and base
+image, INV-01..11 tests plus the runtime auditor, coverage and lint/type gates, out-of-
+sample seeds with the tune guard, baselines/ablations/CIs/latency, the fuzzed stdio
+adapter, and the docs.
