@@ -2,7 +2,7 @@
 **Candidate Name:** Shubham Tripathi
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11262
 **GitHub Repository Link:** https://github.com/theshubhamtripathi/yubi-challenge-shubham-mm
-**Target Commit Hash:** <filled by scripts/finalize.sh — see §12>
+**Target Commit Hash:** de1ff4c2fed0c2931a1d65e3b76c9bfad02e9e50 (code freeze; the next commit only fills in this line)
 
 ## 1. Problem Definition
 Build a market-making agent that quotes two sides, earns the spread, controls inventory
