@@ -1,6 +1,6 @@
-# Pinned base. Replace the tag with a digest pin (python:3.12.7-slim-bookworm@sha256:...)
-# once `docker pull` + `docker inspect` is available; see docs/DECISIONS.md.
-FROM python:3.12.7-slim-bookworm
+# Base image pinned by digest so the grader's build is bit-for-bit the one tested here.
+# Digest obtained via: docker pull python:3.12.7-slim-bookworm && docker inspect ...
+FROM python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

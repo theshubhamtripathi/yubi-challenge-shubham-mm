@@ -20,4 +20,7 @@ independent review pass, then finalize (freeze commit X, hash commit Y, tag, pus
 ## Notes
 
 - `make` installed locally via winget (ezwinports.make 4.4.1). Graders use Linux make.
-- Docker available locally; verify cold `make run` time during P4.
+- Docker verified: cold `make run` 110 s, warm 8 s (Docker Desktop on WSL2). Under the
+  180 s limit and the 150 s soft target. Image builds and runs the demo end to end.
+- Full bench: `mm bench --profile full` runs in ~5 min (20 test seeds x 11 regimes x 8
+  strategies); summary and report committed under reports/.

@@ -17,9 +17,9 @@ agent) across four regimes on test seeds, checks every invariant with the runtim
 auditor, prints a results table, and writes `reports/summary.md` and
 `reports/report.html`. It is sized to finish well under the 3-minute limit.
 
-Cold `make run` (image build + run): see `docs/PROGRESS.md` for the measured time on the
-author's machine; the run itself is ~10-15 s and the demo is dominated by the one-time
-dependency layer build.
+Measured `make run` on the author's machine (Docker on WSL2): **cold 110 s** (first build,
+no layer cache) and **warm 8 s** (image cached). Both are under the 180 s hard limit; the
+cold time is dominated by the one-time dependency layer build.
 
 ## Run against your own data
 
