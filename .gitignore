@@ -24,3 +24,6 @@ reports/*
 .DS_Store
 Thumbs.db
 .venv-rt/
+
+# Hypothesis example database
+.hypothesis/
