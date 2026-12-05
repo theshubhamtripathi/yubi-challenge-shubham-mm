@@ -108,7 +108,6 @@ def latency_benchmark(
 ) -> dict[str, float]:
     """Measure on_tick latency percentiles in microseconds, after a warm-up."""
     from ..core.types import MarketView
-    from ..sim.exchange import Exchange
 
     sc = load_scenario(scenario, np.random.default_rng(seed))
     sc.horizon = min(sc.horizon, steps)

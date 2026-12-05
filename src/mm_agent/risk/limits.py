@@ -18,6 +18,9 @@ class RiskLimits:
     order_to_trade_ceiling: float = 500.0  # cumulative messages / trades
     stale_steps: int = 5  # no quoting if the last market update is older than this
     kill_switch_drawdown_micro: int = 3_000_000_000  # latched flatten-only below this
+    # When False the gate caps only realised inventory, ignoring resting orders.
+    # This is the naive-inventory ablation and is expected to breach Q_max.
+    worst_case_inventory: bool = True
 
     def __post_init__(self) -> None:
         if self.soft_limit > self.q_max:

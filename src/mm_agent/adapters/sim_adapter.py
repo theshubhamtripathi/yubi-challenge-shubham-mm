@@ -11,9 +11,12 @@ import copy
 
 from ..strategy.agent import AgentConfig, MMAgent
 
-_NO_OVERLAY = dict(
-    use_toxicity=False, use_markout_floor=False, use_ofi_skew=False, use_pull=False
-)
+_NO_OVERLAY = {
+    "use_toxicity": False,
+    "use_markout_floor": False,
+    "use_ofi_skew": False,
+    "use_pull": False,
+}
 
 
 def make_agent(config: AgentConfig, agent_id: str = "MM") -> MMAgent:

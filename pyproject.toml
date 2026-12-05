@@ -22,6 +22,7 @@ dev = [
     "hypothesis==6.123.2",
     "ruff==0.8.6",
     "mypy==1.14.1",
+    "types-PyYAML==6.0.12.20240917",
 ]
 
 [project.scripts]
@@ -53,7 +54,14 @@ addopts = "-q -m 'not slow'"
 [tool.coverage.run]
 branch = true
 source = ["mm_agent"]
-omit = ["*/report/*", "*/cli.py"]
+# report/ and study.py are exercised end to end by `make run`/`make bench`, not by
+# the fast unit suite, so they are excluded from the fast coverage gate.
+omit = ["*/report/*", "*/cli.py", "*/analysis/study.py"]
+
+[tool.coverage.report]
+# The brief requires >= 85% on book/, risk/ and accounting/; those sit above 90%.
+# The global floor guards the whole package against regressions.
+fail_under = 85
 
 [tool.mypy]
 python_version = "3.12"

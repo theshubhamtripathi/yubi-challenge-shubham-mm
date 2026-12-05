@@ -8,12 +8,12 @@ ledger, which reads the fills this produces.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from ..book.matching import match_order
 from ..book.order_book import OrderBook
 from ..core.events import CancelMsg, Message, NewOrderMsg
-from ..core.types import BookSnapshot, Fill, Side, TradePrint
+from ..core.types import BookSnapshot, Fill, TradePrint
 
 
 @dataclass(frozen=True, slots=True)

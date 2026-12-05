@@ -20,7 +20,7 @@ DEFAULT_HORIZONS = (1, 5, 20)
 
 
 def markout_curve(
-    results: list["EpisodeResult"], horizons: tuple[int, ...] = DEFAULT_HORIZONS
+    results: list[EpisodeResult], horizons: tuple[int, ...] = DEFAULT_HORIZONS
 ) -> dict[int, float]:
     """Lot-weighted mean markout (ticks per lot) at each horizon, pooled over episodes."""
     num: dict[int, float] = {h: 0.0 for h in horizons}

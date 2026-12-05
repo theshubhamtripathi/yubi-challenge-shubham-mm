@@ -54,7 +54,8 @@ class ScenarioInstance:
 
 
 def _sample(value: Any, rng: np.random.Generator) -> Any:
-    if isinstance(value, list) and len(value) == 2 and all(isinstance(v, (int, float)) for v in value):
+    is_range = isinstance(value, list) and len(value) == 2
+    if is_range and all(isinstance(v, int | float) for v in value):
         lo, hi = value
         if isinstance(lo, int) and isinstance(hi, int):
             return int(rng.integers(lo, hi + 1))

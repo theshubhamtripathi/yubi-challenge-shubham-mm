@@ -9,6 +9,7 @@ that scan is cheap; the array-of-levels remedy for a 10x book is in DEFENSE.md.
 from __future__ import annotations
 
 from collections import deque
+from contextlib import suppress
 from dataclasses import dataclass
 
 from ..core.types import BookSnapshot, Order, PriceLevel, Side, TimeInForce
@@ -89,10 +90,8 @@ class OrderBook:
         levels = self._side_map(resting.side)
         level = levels.get(resting.price_ticks)
         if level is not None:
-            try:
+            with suppress(ValueError):
                 level.remove(resting)
-            except ValueError:
-                pass
             if not level:
                 del levels[resting.price_ticks]
                 self._recompute_best(resting.side)

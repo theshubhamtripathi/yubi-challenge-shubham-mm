@@ -19,7 +19,7 @@ from ..analysis.metrics import episode_pnl_ticks  # noqa: E402
 from ..sim.runner import EpisodeResult  # noqa: E402
 
 
-def _encode(fig: "plt.Figure") -> str:
+def _encode(fig: plt.Figure) -> str:
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=96, bbox_inches="tight")
     plt.close(fig)
@@ -82,7 +82,7 @@ def pnl_decomposition(results_by_strategy: dict[str, list[EpisodeResult]]) -> st
     terms = ["spread_capture", "inventory_pnl", "fees"]
     import numpy as np
 
-    values = {t: [] for t in terms}
+    values: dict[str, list[float]] = {t: [] for t in terms}
     for s in labels:
         agg = {t: 0.0 for t in terms}
         for r in results_by_strategy[s]:

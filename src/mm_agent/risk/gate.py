@@ -54,13 +54,18 @@ class RiskGate:
         cancels = tuple(decision.cancels)
 
         # 3. Order-to-trade ceiling: once breached, send cancels but no new orders.
-        if state.cum_trades > 0 and state.cum_messages / state.cum_trades > lim.order_to_trade_ceiling:
+        ott = state.cum_messages / state.cum_trades if state.cum_trades > 0 else 0.0
+        if ott > lim.order_to_trade_ceiling:
             return Decision(cancels=cancels, new_orders=())
 
         accepted: list[DesiredOrder] = []
-        # Running worst-case inventory, counting orders already accepted this step.
-        bid_room = lim.q_max - state.inventory - state.open_bid_lots
-        ask_room = lim.q_max + state.inventory - state.open_ask_lots
+        # Running inventory room, counting orders already accepted this step. With
+        # worst-case on, resting orders count too, so the cap holds even if they all
+        # fill at once; the naive ablation ignores them (and breaches Q_max).
+        resting_bid = state.open_bid_lots if lim.worst_case_inventory else 0
+        resting_ask = state.open_ask_lots if lim.worst_case_inventory else 0
+        bid_room = lim.q_max - state.inventory - resting_bid
+        ask_room = lim.q_max + state.inventory - resting_ask
 
         for order in decision.new_orders:
             lots = order.lots
@@ -83,10 +88,7 @@ class RiskGate:
             if denom > 0:
                 lots = min(lots, lim.max_notional_micro // denom)
             # Worst-case inventory cap: the limit holds even if every resting order fills.
-            if order.side is Side.BUY:
-                lots = min(lots, bid_room)
-            else:
-                lots = min(lots, ask_room)
+            lots = min(lots, bid_room) if order.side is Side.BUY else min(lots, ask_room)
             if lots <= 0:
                 continue
             if order.side is Side.BUY:

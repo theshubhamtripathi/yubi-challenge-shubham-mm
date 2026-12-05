@@ -39,7 +39,7 @@ class Participant(ABC):
     @abstractmethod
     def act(self, ctx: ParticipantContext) -> ParticipantAction: ...
 
-    def reset(self) -> None:
+    def reset(self) -> None:  # noqa: B027  (optional hook; stateless participants need no reset)
         """Clear any per-episode state. Default: nothing to clear."""
 
 

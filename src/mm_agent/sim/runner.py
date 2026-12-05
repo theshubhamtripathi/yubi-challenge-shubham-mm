@@ -70,7 +70,11 @@ class _IdGen:
 
 
 def run_episode(
-    agent: Agent, scenario: ScenarioInstance, seed: int, collect_timeseries: bool = True
+    agent: Agent,
+    scenario: ScenarioInstance,
+    seed: int,
+    collect_timeseries: bool = True,
+    audit: bool = True,
 ) -> EpisodeResult:
     agent.reset()
     n = scenario.horizon
@@ -160,20 +164,21 @@ def run_episode(
             soft_steps += 1
         abs_inv_sum += abs(ledger.inventory)
 
-        auditor.check(
-            StepAudit(
-                step=t,
-                inventory=ledger.inventory,
-                open_bid_lots=sum(o.lots for o in resting_mm if o.side is Side.BUY),
-                open_ask_lots=sum(o.lots for o in resting_mm if o.side is Side.SELL),
-                our_bid_px=bid_px,
-                our_ask_px=ask_px,
-                book_crossed=exchange.book.is_crossed(),
-                messages_this_step=step_msgs,
-                kill_tripped=_kill_tripped(agent),
-                new_order_increases_risk=increases_risk,
+        if audit:
+            auditor.check(
+                StepAudit(
+                    step=t,
+                    inventory=ledger.inventory,
+                    open_bid_lots=sum(o.lots for o in resting_mm if o.side is Side.BUY),
+                    open_ask_lots=sum(o.lots for o in resting_mm if o.side is Side.SELL),
+                    our_bid_px=bid_px,
+                    our_ask_px=ask_px,
+                    book_crossed=exchange.book.is_crossed(),
+                    messages_this_step=step_msgs,
+                    kill_tripped=_kill_tripped(agent),
+                    new_order_increases_risk=increases_risk,
+                )
             )
-        )
 
         if ts is not None:
             ts.record(t, equity, ledger.inventory, snap.mid_ticks, agent, bid_px, ask_px)

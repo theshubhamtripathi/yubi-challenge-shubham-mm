@@ -67,7 +67,9 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_bench(args: argparse.Namespace) -> int:
     base = _load_config(args.config)
     strategies = {**baseline_configs(base), **ablation_configs(base)}
-    study = run_study(base, profile=args.profile, config_path=args.config, strategy_configs=strategies)
+    study = run_study(
+        base, profile=args.profile, config_path=args.config, strategy_configs=strategies
+    )
     _save_study(study)
     _write_reports(study)
     _print_summary(study)
@@ -109,7 +111,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
     from .sim.scenario import load_scenario
 
     base = _load_config(args.config)
-    best = (None, -float("inf"))
+    best: tuple[float | None, float] = (None, -float("inf"))
     for gamma in (0.04, 0.08, 0.16, 0.32):
         cfg = AgentConfig.from_dict({**base.__dict__, "gamma": gamma, "limits": {}})
         cfg.limits = base.limits

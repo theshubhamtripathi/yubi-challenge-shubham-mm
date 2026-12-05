@@ -89,10 +89,7 @@ class Spoofer(Participant):
 
         self._side = Side.BUY if ctx.rng.random() < 0.5 else Side.SELL
         center = round(ctx.v_now)
-        if self._side is Side.BUY:
-            price = center - self.distance
-        else:
-            price = center + self.distance
+        price = center - self.distance if self._side is Side.BUY else center + self.distance
         order = Order(ctx.new_id(), self.agent_id, self._side, price, self.layer_size,
                       TimeInForce.POST_ONLY)
         self._live = [order.order_id]
