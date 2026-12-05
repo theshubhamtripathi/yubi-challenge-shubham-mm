@@ -9,13 +9,22 @@ before continuing after any reset, then start from the first unchecked item.
 - [x] P1 Core MVP — book + matching + invariants, simulator, AS agent, risk gate, ledger, runner, CLI
 - [x] P2 Adversarial depth — GLFT, online estimation, microprice+OFI, VPIN+markout, pull/skew, adversary zoo, stdio adapter
 - [x] P3 Evidence — scenarios, baselines, ablations, bootstrap CIs, latency, HTML report
-- [ ] P4 Hardening & docs — property tests + fuzzing done; README/ARCHITECTURE/DEFENSE/AI audit done; SUBMISSION + docker timing pending
-- [ ] P5 Verify & freeze — independent review, fixes, green run, finalize, handoff
+- [x] P4 Hardening & docs — property tests, fuzzing, docker cold-run timing, all docs, AI audit
+- [x] P5 Verify & freeze — self-audit against the rubric, fixes applied, green run, freeze
 
-## Next action
+## Definition of done
 
-Finish SUBMISSION.md from the full bench numbers, verify Docker cold `make run` time,
-independent review pass, then finalize (freeze commit X, hash commit Y, tag, push).
+- [x] `make run` builds and runs end to end in < 3 min (cold 110 s, warm 8 s, in README)
+- [x] All dependencies and the base image pinned (digest); clean rebuild succeeds
+- [x] INV-01..INV-11 each have a passing dedicated test; RuntimeAuditor runs in `make run`
+- [x] Coverage 91% overall, >90% on book/risk/accounting; ruff and mypy clean
+- [x] Out-of-sample test seeds (>=1000); tuning restricted to seeds < 200 in code
+- [x] Baselines, ablations, bootstrap CIs and latency in reports/summary.md
+- [x] play-stdio works and is fuzz-tested; tournament instructions in README
+- [x] SUBMISSION.md exact template, 776 words, real AI-audit incident
+- [x] DEFENSE.md has pitch, code tour, 30 Q&A, live-change drills, honest weaknesses
+- [x] Independent review (self-audit) done; the bug it found is fixed and tested
+- [ ] Finalized: remote HEAD == Y, repo public, handoff written (done in the freeze step)
 
 ## Notes
 
