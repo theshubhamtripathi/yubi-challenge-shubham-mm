@@ -103,6 +103,10 @@ def run_episode(
 
     _seed_liquidity(exchange, scenario, part_rngs, path[0], new_id)
 
+    # Equity and inventory are always recorded (cheap, and needed for Sharpe and the
+    # worst-case inventory check); the heavier plot arrays are gated by collect_timeseries.
+    equity_arr = np.zeros(n)
+    inv_arr = np.zeros(n)
     ts = _TimeSeries(n) if collect_timeseries else None
     messages = trades = maker_fills = taker_fills = 0
     uptime = soft_steps = abs_inv_sum = 0
@@ -180,8 +184,10 @@ def run_episode(
                 )
             )
 
+        equity_arr[t] = equity
+        inv_arr[t] = ledger.inventory
         if ts is not None:
-            ts.record(t, equity, ledger.inventory, snap.mid_ticks, agent, bid_px, ask_px)
+            ts.record(t, snap.mid_ticks, agent, bid_px, ask_px)
 
     final_mid2 = _mid2(exchange, path[n - 1])
     pnl = ledger.mark_to_market(final_mid2)
@@ -201,6 +207,8 @@ def run_episode(
         max_drawdown_micro=max_dd,
         kill_tripped=_kill_tripped(agent),
         ledger=ledger,
+        equity_micro=equity_arr,
+        inventory=inv_arr,
         **(ts.arrays() if ts is not None else {}),
     )
 
@@ -317,18 +325,16 @@ def write_sample_stream(
 
 
 class _TimeSeries:
+    """The heavier per-step arrays used only for plots (collected on demand)."""
+
     def __init__(self, n: int) -> None:
-        self.equity = np.zeros(n)
-        self.inventory = np.zeros(n)
         self.mid = np.full(n, np.nan)
         self.fair = np.full(n, np.nan)
         self.our_bid = np.full(n, np.nan)
         self.our_ask = np.full(n, np.nan)
         self.tau = np.zeros(n)
 
-    def record(self, t, equity, inv, mid, agent, bid_px, ask_px):  # type: ignore[no-untyped-def]
-        self.equity[t] = equity
-        self.inventory[t] = inv
+    def record(self, t, mid, agent, bid_px, ask_px):  # type: ignore[no-untyped-def]
         if mid is not None:
             self.mid[t] = mid
         fair = getattr(agent, "last_fair", None)
@@ -342,8 +348,6 @@ class _TimeSeries:
 
     def arrays(self) -> dict[str, np.ndarray]:
         return {
-            "equity_micro": self.equity,
-            "inventory": self.inventory,
             "mid": self.mid,
             "fair": self.fair,
             "our_bid": self.our_bid,
