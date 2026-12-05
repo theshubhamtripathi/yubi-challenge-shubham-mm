@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 
-from ..core.types import BookSnapshot, Order, PriceLevel, Side
+from ..core.types import BookSnapshot, Order, PriceLevel, Side, TimeInForce
 
 
 @dataclass(slots=True)
@@ -97,7 +97,7 @@ class OrderBook:
                 del levels[resting.price_ticks]
                 self._recompute_best(resting.side)
 
-    def _consume_front(self, side: Side, price: int) -> None:
+    def consume_front(self, side: Side, price: int) -> None:
         """Drop the fully filled order at the front of a level after a match."""
         levels = self._side_map(side)
         level = levels[price]
@@ -147,3 +147,27 @@ class OrderBook:
     def total_lots(self, side: Side) -> int:
         levels = self._side_map(side)
         return sum(o.remaining for level in levels.values() for o in level)
+
+    def is_crossed(self) -> bool:
+        return (
+            self._best_bid is not None
+            and self._best_ask is not None
+            and self._best_bid >= self._best_ask
+        )
+
+    def orders_for(self, agent_id: str) -> list[Order]:
+        """Live orders belonging to one agent, as Order records (remaining lots)."""
+        out: list[Order] = []
+        for resting in self._index.values():
+            if resting.agent_id == agent_id:
+                out.append(
+                    Order(
+                        order_id=resting.order_id,
+                        agent_id=resting.agent_id,
+                        side=resting.side,
+                        price_ticks=resting.price_ticks,
+                        lots=resting.remaining,
+                        tif=TimeInForce.GTC,
+                    )
+                )
+        return out
