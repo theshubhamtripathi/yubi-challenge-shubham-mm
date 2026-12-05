@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.lock
+          pip install -e . --no-deps
+      - name: Lint (ruff)
+        run: ruff check src tests
+      - name: Type check (mypy, strict on book/risk/accounting)
+        run: mypy src/mm_agent
+      - name: Tests with coverage gate
+        run: pytest --cov=mm_agent --cov-report=term-missing
+      - name: Submission checks
+        run: python scripts/check_submission.py
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build demo image
+        run: docker build -t mm-agent:ci .
+      - name: Smoke-run the demo profile
+        run: docker run --rm mm-agent:ci

@@ -1,0 +1,17 @@
+# This project targets Linux (Docker, CI, the graders' checkout). Force LF so
+# shell scripts, the Makefile and the git hook never pick up CRLF on Windows.
+* text=auto eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+.githooks/pre-commit text eol=lf
+
+*.png binary
+*.ico binary
+*.jsonl text eol=lf

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Reports are generated. Only the final summary + html are tracked (see below).
+reports/*
+!reports/.gitkeep
+!reports/summary.md
+!reports/report.html
+
+# Local env / secrets
+.env
+*.local
+
+# OS noise
+.DS_Store
+Thumbs.db
+.venv-rt/

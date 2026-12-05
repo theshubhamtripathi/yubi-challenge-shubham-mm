@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mm_agent"
+version = "0.1.0"
+description = "Adversarial market-making agent for the Yubi engineering challenge (Problem 3)"
+requires-python = "==3.12.*"
+readme = "README.md"
+authors = [{ name = "Shubham Tripathi" }]
+dependencies = [
+    "numpy==2.2.1",
+    "pyyaml==6.0.2",
+    "matplotlib==3.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "pytest-cov==6.0.0",
+    "hypothesis==6.123.2",
+    "ruff==0.8.6",
+    "mypy==1.14.1",
+]
+
+[project.scripts]
+mm = "mm_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, comprehensions, simplify, pyupgrade
+select = ["E", "F", "I", "B", "C4", "SIM", "UP"]
+ignore = ["E741"]  # single-letter names (q, k, A) are domain variables here
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: benchmarks and long studies, excluded from the fast make test run",
+]
+addopts = "-q -m 'not slow'"
+
+[tool.coverage.run]
+branch = true
+source = ["mm_agent"]
+omit = ["*/report/*", "*/cli.py"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_configs = true
+ignore_missing_imports = true
+
+# Strict typing on the modules that move money and enforce safety.
+[[tool.mypy.overrides]]
+module = ["mm_agent.book.*", "mm_agent.risk.*", "mm_agent.accounting.*"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+warn_return_any = true

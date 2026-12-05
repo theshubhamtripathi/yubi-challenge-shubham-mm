@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Refuse commits once we are past the 16:55 IST guard margin before the freeze.
+# Keeps history honest: no feature commits sneaking in after the deadline.
+set -euo pipefail
+
+PYTHON="${PYTHON:-python}"
+if ! "$PYTHON" scripts/deadline.py --guard; then
+    echo "pre-commit: blocked by deadline guard. See scripts/deadline.py." >&2
+    exit 1
+fi
