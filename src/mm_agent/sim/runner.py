@@ -263,6 +263,54 @@ def _run_participants(
             exchange.submit(NewOrderMsg(order), t, scenario.exchange.latency_participant)
 
 
+def write_sample_stream(
+    path, scenario_name: str = "random_mix", seed: int = 1000, steps: int = 200
+):  # type: ignore[no-untyped-def]
+    """Record a public market-snapshot stream (no MM) as JSONL in the stdio schema.
+
+    Committed under data/sample so the demo and the stdio tests have fixed input.
+    """
+    import json
+    from pathlib import Path
+
+    from .scenario import load_scenario
+
+    scenario = load_scenario(scenario_name, np.random.default_rng(seed))
+    scenario.horizon = min(scenario.horizon, steps)
+    rng_children = np.random.SeedSequence(seed).spawn(len(scenario.participants) + 1)
+    fund_rng = np.random.default_rng(rng_children[0])
+    part_rngs = [np.random.default_rng(c) for c in rng_children[1:]]
+    for p in scenario.participants:
+        p.reset()
+    path = Path(path)
+    n = scenario.horizon
+    ih = scenario.informed_horizon
+    fundamental = generate_path(scenario.fundamental, fund_rng, n + ih + 1)
+    exchange = Exchange(scenario.exchange)
+    new_id = _IdGen()
+    _seed_liquidity(exchange, scenario, part_rngs, fundamental[0], new_id)
+
+    with path.open("w", encoding="utf-8") as fh:
+        for t in range(n):
+            exchange.deliver(t)
+            snap = exchange.snapshot(t)
+            line = {
+                "ts": t,
+                "bids": [[lv.price_ticks, lv.lots] for lv in snap.bids],
+                "asks": [[lv.price_ticks, lv.lots] for lv in snap.asks],
+                "trades": [
+                    [tp.price_ticks, tp.lots, int(tp.aggressor_side)]
+                    for tp in exchange.last_trades
+                ],
+                "inventory": 0,
+                "cash": 0,
+                "working": [],
+            }
+            fh.write(json.dumps(line) + "\n")
+            _run_participants(exchange, scenario, part_rngs, fundamental, t, ih, new_id)
+    return path
+
+
 class _TimeSeries:
     def __init__(self, n: int) -> None:
         self.equity = np.zeros(n)
