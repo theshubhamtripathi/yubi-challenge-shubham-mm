@@ -23,9 +23,14 @@ class TargetQuote:
 
 
 class OrderManager:
-    def __init__(self, agent_id: str, size_tolerance: int = 0) -> None:
+    def __init__(
+        self, agent_id: str, size_tolerance: int = 1, price_tolerance: int = 1
+    ) -> None:
         self.agent_id = agent_id
         self.size_tolerance = size_tolerance
+        # A resting order within this many ticks of the target is left in place,
+        # so small fair-value wiggles do not churn the quote or lose queue priority.
+        self.price_tolerance = price_tolerance
         self._next_id = 1
 
     def _new_id(self) -> int:
@@ -68,7 +73,7 @@ class OrderManager:
         for o in working:
             if (
                 keeper is None
-                and o.price_ticks == price
+                and abs(o.price_ticks - price) <= self.price_tolerance
                 and abs(o.lots - lots) <= self.size_tolerance
             ):
                 keeper = o

@@ -13,7 +13,11 @@ needs a private fill feed.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
+from pathlib import Path
+from typing import Any
+
+import yaml
 
 from ..accounting.ledger import FEE_SCALE
 from ..core.types import Decision, MarketView, Side
@@ -48,6 +52,20 @@ class AgentConfig:
     fee_edge_ticks: float = 0.0  # added to the spread floor (taker/maker edge)
     limits: RiskLimits = field(default_factory=RiskLimits)
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> AgentConfig:
+        data = dict(data)
+        limits_data = data.pop("limits", {})
+        known = {f.name for f in fields(cls)} - {"limits"}
+        kwargs = {k: v for k, v in data.items() if k in known}
+        limit_known = {f.name for f in fields(RiskLimits)}
+        limits = RiskLimits(**{k: v for k, v in limits_data.items() if k in limit_known})
+        return cls(limits=limits, **kwargs)
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> AgentConfig:
+        return cls.from_dict(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+
 
 class MMAgent:
     def __init__(self, config: AgentConfig, agent_id: str = "MM") -> None:
@@ -70,8 +88,18 @@ class MMAgent:
         self._last_bid_depth: float | None = None
         self._last_ask_depth: float | None = None
         self._last_ofi = 0.0
+        self._last_tau = 0.0
+        self._last_fair: float | None = None
         # Pending markouts: (resolve_step, side_sign, entry_mid).
         self._markout_pending: deque[tuple[int, int, float]] = deque()
+
+    @property
+    def last_tau(self) -> float:
+        return self._last_tau
+
+    @property
+    def last_fair(self) -> float | None:
+        return self._last_fair
 
     def reset(self) -> None:
         self.gate = RiskGate(self.config.limits)
@@ -93,8 +121,11 @@ class MMAgent:
         self._infer_fills_and_learn(view, snap, fair)
 
         tau = self._toxicity_score() if self.config.use_toxicity else 0.0
+        self._last_tau = tau
+        self._last_fair = fair
         offsets = self._base_offsets(view.inventory_lots)
         target = self._build_target(view, snap, fair, offsets, tau)
+        self._record_quote_depths(snap, target)
 
         decision = self.oms.reconcile(view, target)
         return self._apply_risk(view, snap, fair, decision)
@@ -171,15 +202,15 @@ class MMAgent:
 
         bid_lots = cfg.quote_size
         ask_lots = cfg.quote_size
-        # Identify the attacked side from the predicted drift and cut size there.
-        if cfg.use_ofi_skew:
+        # The micro-price fair already shifts both quotes toward the predicted drift,
+        # so the overlay skew only trims size on the side the toxic flow is attacking
+        # (cutting adverse fills) rather than re-widening it, which double-counts drift.
+        if cfg.use_ofi_skew and tau > 0.5:
             drift = fair - (snap.mid_ticks or fair)
-            if drift > 0:  # buyers pressing: our ask is exposed
-                delta_ask += cfg.alpha_widen * tau
-                ask_lots = max(1, int(ask_lots * cfg.attacked_size_cut)) if tau > 0.5 else ask_lots
+            if drift > 0:  # buyers pressing: our ask is the exposed side
+                ask_lots = max(1, int(round(ask_lots * cfg.attacked_size_cut)))
             elif drift < 0:
-                delta_bid += cfg.alpha_widen * tau
-                bid_lots = max(1, int(bid_lots * cfg.attacked_size_cut)) if tau > 0.5 else bid_lots
+                bid_lots = max(1, int(round(bid_lots * cfg.attacked_size_cut)))
 
         bid_price: int | None = round(fair - delta_bid)
         ask_price: int | None = round(fair + delta_ask)
@@ -206,6 +237,14 @@ class MMAgent:
         return TargetQuote(
             bid_price=bid_price, bid_lots=bid_lots, ask_price=ask_price, ask_lots=ask_lots
         )
+
+    def _record_quote_depths(self, snap, target: TargetQuote) -> None:  # type: ignore[no-untyped-def]
+        mid = snap.mid_ticks
+        if mid is None:
+            self._last_bid_depth = self._last_ask_depth = None
+            return
+        self._last_bid_depth = (mid - target.bid_price) if target.bid_price is not None else None
+        self._last_ask_depth = (target.ask_price - mid) if target.ask_price is not None else None
 
     def _spread_floor(self) -> float:
         cfg = self.config

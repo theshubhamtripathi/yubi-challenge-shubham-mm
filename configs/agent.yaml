@@ -1,0 +1,32 @@
+# Every strategy and risk knob for the agent. The panel can change any of these
+# live; a constraint change is a one-line edit here plus one re-run command.
+
+model: glft              # quoting model: glft (default), as, or fixed
+gamma: 0.08              # risk aversion; larger widens the spread and skews harder
+quote_size: 4            # lots per side at a normal quote
+horizon: 1.0             # AS time-to-terminal proxy (normalised steps); unused by glft
+fixed_half_spread: 3.0   # half-spread in ticks for the fixed baseline (model: fixed)
+
+# Adversarial overlay. Ablations flip the use_* flags; there is no seed-specific logic.
+use_toxicity: true       # widen with the toxicity score tau
+use_markout_floor: true  # never quote inside our own measured adverse selection
+use_ofi_skew: true       # skew and cut size on the side the flow is attacking
+use_pull: true           # cancel the exposed side under a jump or high tau
+alpha_widen: 1.5         # spread multiplier per unit tau
+jump_premium_sigmas: 2.0 # extra half-spread (in sigmas) while the jump flag is up
+tau_pull: 0.75           # pull the exposed side above this toxicity
+attacked_size_cut: 0.5   # fraction of size kept on the attacked side when tau is high
+markout_horizon: 5       # steps ahead used to measure fill markouts
+fee_edge_ticks: 0.0      # taker/maker fee edge added to the spread floor
+
+# Hard risk limits enforced by the gate (the final authority).
+limits:
+  q_max: 40                       # hard inventory cap in lots (worst-case, not just realised)
+  soft_limit: 25                  # beyond this, quote only the inventory-reducing side
+  max_order_lots: 10              # per-order size cap
+  max_notional_micro: 1000000000000  # per-order notional ceiling, micro tick*lot (~1e2 lots at P~1e4)
+  price_band_ticks: 50            # orders must sit within +/- this of fair value
+  throttle_msgs_per_step: 10      # cancels + new orders delivered per step
+  order_to_trade_ceiling: 500.0   # cumulative messages / trades
+  stale_steps: 5                  # stop quoting if the last update is older than this
+  kill_switch_drawdown_micro: 3000000000  # latched flatten-only below this drawdown

@@ -30,28 +30,35 @@ def _sigmoid(x: float) -> float:
 class Toxicity:
     def __init__(
         self,
-        bucket_volume: int = 50,
+        bucket_volume: int = 100,
         n_buckets: int = 20,
         dprice_halflife: float = 50.0,
         ofi_z_halflife: float = 100.0,
         markout_halflife: float = 100.0,
+        vpin_baseline_halflife: float = 80.0,
         weights: tuple[float, float, float, float] | None = None,
-        bias: float = -1.0,
+        bias: float = -2.0,
     ) -> None:
         self.bucket_volume = bucket_volume
         self.n_buckets = n_buckets
-        # weights: [vpin, |ofi| z, jump flag, -markout]; documented defaults.
-        self.weights = weights if weights is not None else (3.0, 0.8, 1.5, 0.5)
+        # weights: [vpin deviation, |ofi| z, jump flag, -markout]. Bulk-volume VPIN
+        # has a high, regime-independent floor, so we use its *deviation* from a slow
+        # self-baseline and lean on measured adverse selection (markout) and jumps.
+        # tau sits low in benign flow by construction; validated on train seeds only.
+        self.weights = weights if weights is not None else (4.0, 0.2, 2.0, 1.0)
         self.bias = bias
 
         self._dp_alpha = 1.0 - 0.5 ** (1.0 / dprice_halflife)
         self._ofi_alpha = 1.0 - 0.5 ** (1.0 / ofi_z_halflife)
         self._mk_alpha = 1.0 - 0.5 ** (1.0 / markout_halflife)
+        self._vpin_base_alpha = 1.0 - 0.5 ** (1.0 / vpin_baseline_halflife)
 
         self._dp_var = 1.0
         self._ofi_mean = 0.0
         self._ofi_var = 1.0
         self._markout_ewma = 0.0
+        self._vpin_baseline = 0.0
+        self._vpin_seen = False
 
         self._bucket_vol = 0
         self._bucket_buy = 0.0
@@ -61,6 +68,11 @@ class Toxicity:
     @property
     def vpin(self) -> float:
         return sum(self._vpin_values) / len(self._vpin_values) if self._vpin_values else 0.0
+
+    @property
+    def vpin_deviation(self) -> float:
+        """How far current VPIN sits above its slow baseline (clamped at 0)."""
+        return max(0.0, self.vpin - self._vpin_baseline)
 
     def observe_trade(self, volume: int, mid: float) -> None:
         if self._bucket_start_mid is None:
@@ -81,6 +93,12 @@ class Toxicity:
         self._vpin_values.append(abs(v_buy - v_sell) / v)
         if len(self._vpin_values) > self.n_buckets:
             self._vpin_values.pop(0)
+        current = self.vpin
+        if not self._vpin_seen:
+            self._vpin_baseline = current
+            self._vpin_seen = True
+        else:
+            self._vpin_baseline += self._vpin_base_alpha * (current - self._vpin_baseline)
         self._bucket_vol = 0
         self._bucket_start_mid = mid
 
@@ -98,7 +116,7 @@ class Toxicity:
     def score(self, ofi: float, jump_flag: bool) -> float:
         w = self.weights
         features = (
-            self.vpin,
+            self.vpin_deviation,
             abs(self.ofi_zscore(ofi)),
             1.0 if jump_flag else 0.0,
             -self._markout_ewma,
